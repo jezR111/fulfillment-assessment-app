@@ -4,7 +4,6 @@ import PerceivedRating from './components/PerceivedRating';
 import ActualAssessment from './components/ActualAssessment';
 import ResultsDisplay from './components/ResultsDisplay';
 import { FULFILMENT_AREAS_DATA } from './data/assessmentData';
-// THIS LINE IS THE FIX
 import './App.css';
 
 function App() {
@@ -42,6 +41,7 @@ function App() {
       case 2:
         return <ActualAssessment onComplete={handleActualComplete} />;
       case 3:
+        // THIS IS THE CORRECTED LINE
         return <ResultsDisplay perceivedScores={perceivedScores} actualScores={actualScores} onRetake={handleRetake} />;
       default:
         return <Introduction onBegin={handleBegin} />;
@@ -51,7 +51,7 @@ function App() {
   return (
     <div className="App">
       <header className="App-header">
-        <h1>Jezza’s 8 Areas of Fulfilment</h1>
+        <h1>8 Areas of Fulfillment</h1>
       </header>
       <main className="App-main">
         {renderStep()}

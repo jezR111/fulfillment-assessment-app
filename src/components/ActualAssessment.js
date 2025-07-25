@@ -64,7 +64,6 @@ function ActualAssessment({ onComplete }) {
     const answerKey = `${currentArea.name}-${qIndex}`;
     const value = answers[answerKey];
 
-    // THIS IS THE FUNCTION THAT HAD THE TYPO
     switch (q.type) {
       case 'slider':
         return (
@@ -99,7 +98,15 @@ function ActualAssessment({ onComplete }) {
       <p className="progress-text">{`Assessing Area ${currentAreaIndex + 1} of ${FULFILMENT_AREAS_DATA.length}`}</p>
       
       <div className="question-area">
-        <h3><span className="area-icon">{currentArea.icon}</span> {currentArea.name}</h3>
+        <h3 className="assessment-area-title">
+          <span className="area-icon">{currentArea.icon}</span> 
+          {currentArea.name}
+          {/* NEW: Tooltip for category explanation */}
+          <div className="tooltip-container-assessment">
+            <span className="info-icon">?</span>
+            <span className="tooltip-text">{currentArea.explanation}</span>
+          </div>
+        </h3>
         <form onSubmit={(e) => { e.preventDefault(); handleNext(); }}>
             {questions.map((q, index) => (
               <div key={index} className="question-card">
