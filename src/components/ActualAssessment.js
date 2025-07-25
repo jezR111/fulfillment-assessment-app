@@ -68,7 +68,11 @@ function ActualAssessment({ onComplete }) {
       case 'slider':
         return (
           <div className="slider-group-question">
-            <label>{q.question} <strong>({value !== undefined ? value : '5'})</strong></label>
+            {/* UPDATED: Label structure to fix score alignment */}
+            <label>
+              <span>{q.question}</span>
+              <strong>({value !== undefined ? value : '5'})</strong>
+            </label>
             <div className="slider-labels">
               <span>{q.minLabel}</span>
               <span>{q.maxLabel}</span>
@@ -98,10 +102,10 @@ function ActualAssessment({ onComplete }) {
       <p className="progress-text">{`Assessing Area ${currentAreaIndex + 1} of ${FULFILMENT_AREAS_DATA.length}`}</p>
       
       <div className="question-area">
+        {/* UPDATED: h3 structure to restore tooltip */}
         <h3 className="assessment-area-title">
           <span className="area-icon">{currentArea.icon}</span> 
           {currentArea.name}
-          {/* NEW: Tooltip for category explanation */}
           <div className="tooltip-container-assessment">
             <span className="info-icon">?</span>
             <span className="tooltip-text">{currentArea.explanation}</span>

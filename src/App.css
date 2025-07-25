@@ -41,10 +41,10 @@ body {
 .App-header h1 {
   margin: 0;
   color: var(--primary-color);
-  font-weight: 300; /* Lighter font weight */
-  font-size: 1.8rem; /* Slightly smaller size */
-  letter-spacing: 4px; /* Increased letter spacing */
-  text-transform: uppercase; /* Uppercase for a premium feel */
+  font-weight: 300;
+  font-size: 1.8rem;
+  letter-spacing: 4px;
+  text-transform: uppercase;
 }
 
 .App-main {
@@ -169,11 +169,18 @@ body {
   padding: 4px 2px 0 2px;
 }
 
-/* --- Tooltip Styles --- */
+/* --- Tooltip Styles (Shared) --- */
+.tooltip-container, .tooltip-container-assessment {
+  position: relative;
+  display: inline-block;
+}
 .tooltip-container {
   position: absolute;
   top: 1rem;
   right: 1rem;
+}
+.tooltip-container-assessment {
+  margin-left: 12px;
 }
 .info-icon {
   font-size: 0.8rem;
@@ -216,7 +223,8 @@ body {
   border-style: solid;
   border-color: #333 transparent transparent transparent;
 }
-.tooltip-container:hover .tooltip-text {
+.tooltip-container:hover .tooltip-text,
+.tooltip-container-assessment:hover .tooltip-text {
   visibility: visible;
   opacity: 1;
 }
@@ -242,7 +250,11 @@ body {
   font-style: italic;
   color: #aaa;
 }
-.question-area h3 {
+.assessment-area-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
   font-size: 2rem;
   color: var(--secondary-color);
   font-weight: 300;
@@ -256,7 +268,7 @@ body {
   margin-bottom: 1.5rem;
   text-align: left;
 }
-.mcq-group p, .slider-group-question label {
+.mcq-group p {
   font-size: 1.1rem;
   margin: 0 0 1rem 0;
 }
@@ -274,6 +286,14 @@ body {
   background-color: var(--secondary-color);
   color: white;
   border-color: var(--secondary-color);
+}
+/* UPDATED: Styles for the slider question label */
+.slider-group-question label {
+  font-size: 1.1rem;
+  margin: 0 0 1rem 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 .slider-group-question input[type="range"] {
   width: 100%;
@@ -295,17 +315,6 @@ body {
   padding: 10px;
   margin: -0.5rem 0 1rem 0;
   border-radius: 4px;
-}
-.assessment-area-title {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-}
-.tooltip-container-assessment {
-  position: relative;
-  display: inline-block;
-  margin-left: 12px;
 }
 
 /* --- Results Page --- */
@@ -336,6 +345,9 @@ body {
   max-width: 500px;
   height: 500px;
 }
+.results-column-right .insights-container {
+  /* This class is now the direct parent of the insight cards */
+}
 .results-column-right .insight-card {
   background-color: var(--card-bg-color);
   padding: 1.5rem;
@@ -361,13 +373,12 @@ body {
 .overall-score-card {
   background: linear-gradient(45deg, var(--primary-color), #f39c12);
   color: white;
-  padding: 1rem;
+  padding: 1.5rem; /* UPDATED: Increased padding */
   border-radius: 12px;
   text-align: center;
   margin-bottom: 2rem;
-  max-width: 50%;
-  margin-left: auto;
-  margin-right: auto;
+  width: 100%; /* UPDATED: Make it wider */
+  max-width: 100%;
 }
 .overall-score-card h4 {
   margin: 0;
@@ -375,9 +386,22 @@ body {
   font-size: 1.1rem;
 }
 .overall-score-value {
-  font-size: 2.5rem;
+  font-size: 3rem;
   font-weight: bold;
   margin: 0.5rem 0;
+}
+/* UPDATED: Styles for the new summary text */
+.overall-score-subtext {
+  font-size: 0.8rem;
+  opacity: 0.8;
+  margin: 0;
+}
+.overall-score-summary {
+  font-size: 0.9rem;
+  font-style: italic;
+  margin-top: 1rem;
+  opacity: 0.9;
+  color: black; /* UPDATED: Make summary text black */
 }
 .insight-icon {
   font-size: 1.5rem;
@@ -423,6 +447,7 @@ body {
   width: 100%;
   margin-top: 2rem;
 }
+/* UPDATED: Styles for the CTA box */
 .cta-box-square {
   background-color: rgba(230, 126, 34, 0.5);
   border: 1px solid var(--primary-color);

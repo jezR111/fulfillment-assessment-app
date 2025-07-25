@@ -6,6 +6,17 @@ import generatePdf from './ReportGenerator';
 
 ChartJS.register(RadialLinearScale, PointElement, LineElement, Filler, Tooltip, Legend);
 
+// Helper function to get the summary text based on the score
+const getOverallSummary = (scorePercent) => {
+  if (scorePercent <= 25) return "Your fulfillment levels are critically low. It's time to focus on your wellbeing.";
+  if (scorePercent <= 50) return "You need to take significant action to improve things from here.";
+  if (scorePercent <= 75) return "You have a good baseline to build from here.";
+  if (scorePercent <= 85) return "You are in a great position to build the life of your dreams.";
+  if (scorePercent <= 95) return "You are nearing optimal levels of fulfilment, great work!";
+  if (scorePercent <= 99) return "Wow, you have nearly every aspect of life flowing amazingly!";
+  return "Astounding! Your fulfillment is off the charts!";
+};
+
 function ResultsDisplay({ perceivedScores, actualScores, onRetake }) {
   const [userInfo, setUserInfo] = useState({ name: '', email: '' });
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -70,7 +81,10 @@ function ResultsDisplay({ perceivedScores, actualScores, onRetake }) {
     });
     
     const overallScore = parseFloat((totalScore / FULFILMENT_AREAS_DATA.length).toFixed(1));
-    return { lowestArea, highestArea, largestDiscrepancyArea, overallScore };
+    const overallScorePercent = overallScore * 10;
+    const overallSummary = getOverallSummary(overallScorePercent);
+
+    return { lowestArea, highestArea, largestDiscrepancyArea, maxDiscrepancy, overallScore, overallScorePercent, overallSummary };
   }, [actualScores, perceivedScores]);
 
   const handleInputChange = (e) => {
@@ -91,7 +105,6 @@ function ResultsDisplay({ perceivedScores, actualScores, onRetake }) {
   return (
     <div className="results-container">
       <div className="results-page-layout">
-        {/* Left column now contains the chart and the email form */}
         <div className="results-column-left">
           <div className="chart-container-results">
             <Radar data={chartData} options={chartOptions} />
@@ -113,11 +126,12 @@ function ResultsDisplay({ perceivedScores, actualScores, onRetake }) {
           </div>
         </div>
 
-        {/* Right column contains the scores and insights */}
         <div className="results-column-right">
           <div className="overall-score-card">
             <h4>Overall Fulfilment</h4>
-            <p className="overall-score-value">{insights.overallScore * 10}%</p>
+            <p className="overall-score-value">{insights.overallScorePercent}%</p>
+            <p className="overall-score-subtext">based on scores across all categories</p>
+            <p className="overall-score-summary">{insights.overallSummary}</p>
           </div>
           <div className="insights-container">
             <h3>Key Insights</h3>
@@ -140,10 +154,10 @@ function ResultsDisplay({ perceivedScores, actualScores, onRetake }) {
                 <h4>Largest Reality Gap</h4>
                 <span className="insight-icon">🤔 {insights.largestDiscrepancyArea.icon}</span>
               </div>
-              <p>The biggest difference between perception and reality is in <strong>{insights.largestDiscrepancyArea.name}</strong>.</p>
+              <p>The biggest difference between perception and reality is in <strong>{insights.largestDiscrepancyArea.name}</strong>, with a gap of <strong>{insights.maxDiscrepancy.toFixed(1)}</strong> points.</p>
             </div>
           </div>
-          {/* NEW: Call to action box to fill the space */}
+          {/* RE-ADDED: The call to action box */}
           <div className="cta-box-square">
             <div className="cta-arrow">←</div>
             <p>Your detailed report is waiting for you!</p>
