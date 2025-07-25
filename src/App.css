@@ -185,7 +185,7 @@ body {
 .info-icon {
   font-size: 0.8rem;
   font-weight: bold;
-  color: #888;
+  color: #817348;
   border: 1px solid #888;
   border-radius: 50%;
   width: 18px;
@@ -197,8 +197,8 @@ body {
 }
 .tooltip-text {
   visibility: hidden;
-  width: 220px;
-  background-color: #333;
+  width: 300px;
+  background-color: #f46105;
   color: #fff;
   text-align: center;
   border-radius: 6px;
@@ -207,7 +207,7 @@ body {
   z-index: 10;
   bottom: 150%;
   left: 50%;
-  margin-left: -110px;
+  margin-left: -150px;
   opacity: 0;
   transition: opacity 0.3s;
   font-size: 0.85rem;
@@ -221,7 +221,7 @@ body {
   margin-left: -5px;
   border-width: 5px;
   border-style: solid;
-  border-color: #333 transparent transparent transparent;
+  border-color: #f46105 transparent transparent transparent;
 }
 .tooltip-container:hover .tooltip-text,
 .tooltip-container-assessment:hover .tooltip-text {
@@ -273,14 +273,17 @@ body {
   margin: 0 0 1rem 0;
 }
 .mcq-group button {
-  margin: 0 10px 10px 0;
-  padding: 10px 20px;
+  display: block; /* Make each button take its own line */
+  width: 100%; /* Make the buttons fill the width of the card */
+  margin: 0 0 10px 0; /* Add margin only to the bottom */
+  padding: 12px 20px; /* A little more padding for a premium feel */
   border: 1px solid var(--border-color);
   border-radius: 20px;
   background-color: #333;
   color: #eee;
   cursor: pointer;
   transition: all 0.2s ease;
+  text-align: center; /* Ensure text is centered within the button */
 }
 .mcq-group button.selected {
   background-color: var(--secondary-color);
@@ -373,12 +376,13 @@ body {
 .overall-score-card {
   background: linear-gradient(45deg, var(--primary-color), #f39c12);
   color: white;
-  padding: 1.5rem; /* UPDATED: Increased padding */
+  padding: 2rem;
   border-radius: 12px;
   text-align: center;
   margin-bottom: 2rem;
-  width: 100%; /* UPDATED: Make it wider */
-  max-width: 100%;
+  max-width: 85%; /* <-- THIS IS THE LINE TO CHANGE */
+  margin-left: auto;
+  margin-right: auto;
 }
 .overall-score-card h4 {
   margin: 0;
