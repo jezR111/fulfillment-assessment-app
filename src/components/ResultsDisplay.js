@@ -49,7 +49,7 @@ function ResultsDisplay({ perceivedScores, actualScores, onRetake }) {
   const insights = useMemo(() => {
     let lowestArea = { name: '', score: 11, icon: '' };
     let highestArea = { name: '', score: -1, icon: '' };
-    let largestDiscrepancyArea = { name: '', icon: '', difference: 0 };
+    let largestDiscrepancyArea = { name: '', icon: '' };
     let maxDiscrepancy = -1;
     let totalScore = 0;
 
@@ -65,7 +65,7 @@ function ResultsDisplay({ perceivedScores, actualScores, onRetake }) {
       if (actual > highestArea.score) highestArea = { name: area.name, score: actual, icon: area.icon };
       if (discrepancy > maxDiscrepancy) {
         maxDiscrepancy = discrepancy;
-        largestDiscrepancyArea = { name: area.name, icon: area.icon, difference: parseFloat(discrepancy.toFixed(1)) };
+        largestDiscrepancyArea = { name: area.name, icon: area.icon };
       }
     });
     
@@ -91,56 +91,69 @@ function ResultsDisplay({ perceivedScores, actualScores, onRetake }) {
   return (
     <div className="results-container">
       <div className="results-page-layout">
+        {/* Left column now contains the chart and the email form */}
         <div className="results-column-left">
           <div className="chart-container-results">
             <Radar data={chartData} options={chartOptions} />
           </div>
+          <div className="cta-container">
+            <h3>Get Your Detailed Report</h3>
+            {isSubmitted ? (
+              <div className="success-message">
+                <p>Your PDF report has been downloaded!</p>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="email-form">
+                <p>Enter your details to receive a personalized PDF report.</p>
+                <input type="text" name="name" placeholder="Your Name" value={userInfo.name} onChange={handleInputChange} required />
+                <input type="email" name="email" placeholder="Your Email" value={userInfo.email} onChange={handleInputChange} required />
+                <button type="submit" className="btn-primary">Download My Report</button>
+              </form>
+            )}
+          </div>
         </div>
+
+        {/* Right column contains the scores and insights */}
         <div className="results-column-right">
           <div className="overall-score-card">
-            <h4><strong>Overall Fulfilment</strong></h4>
-            <p className="overall-score-value">{Math.round(insights.overallScore * 10)}%</p>
-            <p className="overall-score-subtext">based on scores across all categories</p>
+            <h4>Overall Fulfilment</h4>
+            <p className="overall-score-value">{insights.overallScore * 10}%</p>
           </div>
           <div className="insights-container">
             <h3>Key Insights</h3>
             <div className="insight-card">
-              <span className="insight-icon">⬆️ {insights.highestArea.icon}</span>
-              <h4>Strongest Area</h4>
+              <div className="insight-card-header">
+                <h4>Strongest Area</h4>
+                <span className="insight-icon">⬆️ {insights.highestArea.icon}</span>
+              </div>
               <p>Your highest objective score is in <strong>{insights.highestArea.name}</strong> with a score of <strong>{insights.highestArea.score}</strong>.</p>
             </div>
             <div className="insight-card">
-              <span className="insight-icon">⬇️ {insights.lowestArea.icon}</span>
-              <h4>Lowest Score Area</h4>
+              <div className="insight-card-header">
+                <h4>Lowest Score Area</h4>
+                <span className="insight-icon">⬇️ {insights.lowestArea.icon}</span>
+              </div>
               <p>Your area with the most potential for growth is <strong>{insights.lowestArea.name}</strong> with a score of <strong>{insights.lowestArea.score}</strong>.</p>
             </div>
             <div className="insight-card">
-              <span className="insight-icon">🤔 {insights.largestDiscrepancyArea.icon}</span>
-              <h4>Largest Reality Gap</h4>
-              <p>The biggest difference between perception and reality is in <strong>{insights.largestDiscrepancyArea.name}</strong>, with a gap of <strong>{insights.largestDiscrepancyArea.difference}</strong> points.</p>
+              <div className="insight-card-header">
+                <h4>Largest Reality Gap</h4>
+                <span className="insight-icon">🤔 {insights.largestDiscrepancyArea.icon}</span>
+              </div>
+              <p>The biggest difference between perception and reality is in <strong>{insights.largestDiscrepancyArea.name}</strong>.</p>
             </div>
+          </div>
+          {/* NEW: Call to action box to fill the space */}
+          <div className="cta-box-square">
+            <div className="cta-arrow">←</div>
+            <p>Your detailed report is waiting for you!</p>
           </div>
         </div>
       </div>
-
-      <div className="cta-container">
-        <div className="cta-arrow-box"></div>
-        <h3>Get Your Detailed Report</h3>
-        {isSubmitted ? (
-          <div className="success-message">
-            <p>Your PDF report has been downloaded!</p>
-          </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="email-form">
-            <p>Enter your details to receive a personalized PDF report with tips for each area.</p>
-            <input type="text" name="name" placeholder="Your Name" value={userInfo.name} onChange={handleInputChange} required />
-            <input type="email" name="email" placeholder="Your Email" value={userInfo.email} onChange={handleInputChange} required />
-            <button type="submit" className="btn-primary">Download My Report</button>
-          </form>
-        )}
-      </div>
       
-      <button onClick={onRetake} className="btn-secondary">Retake Assessment</button>
+      <div className="retake-button-container">
+        <button onClick={onRetake} className="btn-secondary">Retake Assessment</button>
+      </div>
     </div>
   );
 }

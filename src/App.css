@@ -41,11 +41,10 @@ body {
 .App-header h1 {
   margin: 0;
   color: var(--primary-color);
-  font-weight: 600;
-  font-size: 2.8rem;
-  text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.5); 
-  text-transform: uppercase;
-  letter-spacing: 2px;
+  font-weight: 300; /* Lighter font weight */
+  font-size: 1.8rem; /* Slightly smaller size */
+  letter-spacing: 4px; /* Increased letter spacing */
+  text-transform: uppercase; /* Uppercase for a premium feel */
 }
 
 .App-main {
@@ -89,7 +88,6 @@ body {
   cursor: pointer;
   transition: background-color 0.3s ease;
   margin-top: 1rem;
-  margin-left: 1rem;
 }
 
 .btn-secondary:hover {
@@ -171,18 +169,11 @@ body {
   padding: 4px 2px 0 2px;
 }
 
-/* --- Tooltip Styles (Shared) --- */
-.tooltip-container, .tooltip-container-assessment {
-  position: relative;
-  display: inline-block;
-}
+/* --- Tooltip Styles --- */
 .tooltip-container {
   position: absolute;
   top: 1rem;
   right: 1rem;
-}
-.tooltip-container-assessment {
-  margin-left: 12px;
 }
 .info-icon {
   font-size: 0.8rem;
@@ -200,7 +191,7 @@ body {
 .tooltip-text {
   visibility: hidden;
   width: 220px;
-  background-color: #e67e22;
+  background-color: #333;
   color: #fff;
   text-align: center;
   border-radius: 6px;
@@ -223,10 +214,9 @@ body {
   margin-left: -5px;
   border-width: 5px;
   border-style: solid;
-  border-color: #e67e22 transparent transparent transparent;
+  border-color: #333 transparent transparent transparent;
 }
-.tooltip-container:hover .tooltip-text,
-.tooltip-container-assessment:hover .tooltip-text {
+.tooltip-container:hover .tooltip-text {
   visibility: visible;
   opacity: 1;
 }
@@ -252,11 +242,7 @@ body {
   font-style: italic;
   color: #aaa;
 }
-.assessment-area-title {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
+.question-area h3 {
   font-size: 2rem;
   color: var(--secondary-color);
   font-weight: 300;
@@ -270,7 +256,7 @@ body {
   margin-bottom: 1.5rem;
   text-align: left;
 }
-.mcq-group p {
+.mcq-group p, .slider-group-question label {
   font-size: 1.1rem;
   margin: 0 0 1rem 0;
 }
@@ -288,13 +274,6 @@ body {
   background-color: var(--secondary-color);
   color: white;
   border-color: var(--secondary-color);
-}
-.slider-group-question label {
-  font-size: 1.1rem;
-  margin: 0 0 1rem 0;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
 }
 .slider-group-question input[type="range"] {
   width: 100%;
@@ -317,6 +296,17 @@ body {
   margin: -0.5rem 0 1rem 0;
   border-radius: 4px;
 }
+.assessment-area-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.tooltip-container-assessment {
+  position: relative;
+  display: inline-block;
+  margin-left: 12px;
+}
 
 /* --- Results Page --- */
 .results-page-layout {
@@ -328,30 +318,25 @@ body {
   margin-top: 2rem;
 }
 .results-column-left {
+  flex-basis: 500px;
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2rem;
-  flex-basis: 500px;
-  flex-shrink: 0;
 }
 .results-column-right {
   flex-basis: 450px;
   flex-grow: 1;
   text-align: left;
+  display: flex;
+  flex-direction: column;
 }
 .chart-container-results {
   width: 100%;
   max-width: 500px;
   height: 500px;
 }
-.insights-container {
-  /* This class is now a direct child for the cards */
-}
-.insights-container h3 {
-  /* Style for the "Key Insights" heading if needed */
-}
-.insight-card {
+.results-column-right .insight-card {
   background-color: var(--card-bg-color);
   padding: 1.5rem;
   border-radius: 12px;
@@ -359,8 +344,19 @@ body {
   margin-bottom: 1.5rem;
   border-left: 5px solid var(--primary-color);
 }
+.insight-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
 .insight-card h4 {
-  margin-top: 0;
+  margin: 0;
+  font-size: 1.2rem;
+}
+.insight-card p {
+  margin: 0;
+  color: #ccc;
 }
 .overall-score-card {
   background: linear-gradient(45deg, var(--primary-color), #f39c12);
@@ -383,46 +379,24 @@ body {
   font-weight: bold;
   margin: 0.5rem 0;
 }
-.overall-score-subtext {
-  font-size: 0.8rem;
-  opacity: 0.8;
-  margin: 0;
-}
 .insight-icon {
   font-size: 1.5rem;
-  float: right;
-  opacity: 0.5;
+  opacity: 0.7;
 }
 .cta-container {
+  margin-top: 2rem;
   text-align: center;
   width: 100%;
-  position: relative;
-}
-.cta-arrow-box {
-  width: 40px;
-  height: 40px;
   background-color: var(--card-bg-color);
-  border: 1px solid var(--border-color);
-  transform: rotate(45deg);
-  position: absolute;
-  top: -20px;
-  left: 50%;
-  margin-left: -20px;
-  z-index: 1;
-}
-.cta-container h3 {
-  position: relative;
-  z-index: 2;
-  background-color: var(--background-color);
-  display: inline-block;
-  padding: 0 1rem;
+  padding: 1.5rem;
+  border-radius: 12px;
 }
 .email-form {
   display: flex;
   flex-direction: column;
   gap: 1rem;
   margin-top: 1rem;
-  max-width: 500px;
+  max-width: 400px;
   margin-left: auto;
   margin-right: auto;
 }
@@ -443,4 +417,28 @@ body {
   padding: 1rem;
   border-radius: 8px;
   margin-top: 1rem;
+}
+.retake-button-container {
+  text-align: center;
+  width: 100%;
+  margin-top: 2rem;
+}
+.cta-box-square {
+  background-color: rgba(230, 126, 34, 0.5);
+  border: 1px solid var(--primary-color);
+  border-radius: 12px;
+  padding: 1.5rem;
+  text-align: center;
+  margin-top: auto;
+}
+.cta-arrow {
+  font-size: 4rem;
+  line-height: 1;
+  margin-bottom: 0.5rem;
+  font-weight: 100;
+  transform: none;
+}
+.cta-box-square p {
+  margin: 0;
+  font-weight: bold;
 }
