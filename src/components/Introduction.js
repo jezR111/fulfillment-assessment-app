@@ -1,23 +1,20 @@
 // src/components/Introduction.js
 
 import React from 'react';
-import { FULFILMENT_AREAS, AREA_DESCRIPTIONS } from '../data/assessmentData';
 
-// Displays the introduction page with descriptions of each area and a start button.
+// Displays a static wheel image and a start button.
 function Introduction({ onBegin }) {
   return (
     <div className="introduction-container">
       <h2>Welcome to Your Holistic Health Assessment</h2>
-      <p className="intro-text">This tool is designed to help you gain insight into your overall well-being across eight key areas of life. You will first rate your perceived fulfilment, then answer a few questions for a more objective score.</p>
+      <p className="intro-text">This tool is designed to help you gain insight into your overall well-being. Click below to begin your journey of self-discovery.</p>
       
-      <div className="areas-grid">
-        {FULFILMENT_AREAS.map(area => (
-          <div key={area} className="area-card">
-            <h3>{area}</h3>
-            <p>{AREA_DESCRIPTIONS[area]}</p>
-          </div>
-        ))}
-      </div>
+      {/* 1a) Display a static wheel image */}
+      <img 
+        src="/health-wheel.png" // <-- REPLACE WITH YOUR WHEEL IMAGE URL
+        alt="Holistic Health Wheel" 
+        className="wheel-image"
+      />
 
       <button onClick={onBegin} className="btn-primary">
         Begin Assessment

@@ -1,62 +1,31 @@
-// src/components/ResultsDisplay.js
-
 import React, { useState, useMemo } from 'react';
 import { Radar } from 'react-chartjs-2';
 import { Chart as ChartJS, RadialLinearScale, PointElement, LineElement, Filler, Tooltip, Legend } from 'chart.js';
-import { FULFILMENT_AREAS } from '../data/assessmentData';
+import { FULFILMENT_AREAS_DATA } from '../data/assessmentData';
+// THIS IS THE CORRECTED IMPORT
 import generatePdf from './ReportGenerator';
 
-// Register Chart.js components needed for the Radar chart with a legend.
 ChartJS.register(RadialLinearScale, PointElement, LineElement, Filler, Tooltip, Legend);
 
-// Component to display the final results, insights, and email form.
 function ResultsDisplay({ perceivedScores, actualScores, onRetake }) {
   const [userInfo, setUserInfo] = useState({ name: '', email: '' });
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const areaNames = FULFILMENT_AREAS_DATA.map(area => area.name);
 
-  // Memoize calculations to avoid re-computing on every render.
-  const insights = useMemo(() => {
-    let lowestArea = '';
-    let lowestScore = 11;
-    let largestDiscrepancyArea = '';
-    let maxDiscrepancy = -1;
-
-    FULFILMENT_AREAS.forEach(area => {
-      const actual = actualScores[area];
-      const perceived = perceivedScores[area];
-      const discrepancy = Math.abs(actual - perceived);
-
-      // Find the area with the lowest actual score
-      if (actual < lowestScore) {
-        lowestScore = actual;
-        lowestArea = area;
-      }
-
-      // Find the area with the largest gap between perceived and actual scores
-      if (discrepancy > maxDiscrepancy) {
-        maxDiscrepancy = discrepancy;
-        largestDiscrepancyArea = area;
-      }
-    });
-
-    return { lowestArea, lowestScore, largestDiscrepancyArea, maxDiscrepancy };
-  }, [actualScores, perceivedScores]);
-
-  // Chart configuration for the comparison radar display.
   const chartData = {
-    labels: FULFILMENT_AREAS,
+    labels: areaNames,
     datasets: [
       {
         label: 'Perceived Score',
-        data: Object.values(perceivedScores),
-        backgroundColor: 'rgba(255, 159, 64, 0.4)', // Soft Orange
+        data: FULFILMENT_AREAS_DATA.map(area => perceivedScores[area.name]),
+        backgroundColor: 'rgba(255, 159, 64, 0.4)',
         borderColor: 'rgba(255, 159, 64, 1)',
         borderWidth: 2,
       },
       {
         label: 'Actual Score',
-        data: Object.values(actualScores),
-        backgroundColor: 'rgba(54, 162, 235, 0.4)', // Light Blue
+        data: FULFILMENT_AREAS_DATA.map(area => actualScores[area.name]),
+        backgroundColor: 'rgba(54, 162, 235, 0.4)',
         borderColor: 'rgba(54, 162, 235, 1)',
         borderWidth: 2,
       },
@@ -66,29 +35,53 @@ function ResultsDisplay({ perceivedScores, actualScores, onRetake }) {
   const chartOptions = {
     scales: {
       r: {
-        angleLines: { display: true },
+        angleLines: { display: true, color: 'rgba(255, 255, 255, 0.2)' },
         suggestedMin: 0,
         suggestedMax: 10,
-        pointLabels: { font: { size: 14, weight: 'bold' }},
-        ticks: { stepSize: 2, backdropColor: 'rgba(0,0,0,0)' }
+        grid: { color: 'rgba(255, 255, 255, 0.2)' },
+        pointLabels: { font: { size: 12 }, color: '#e0e0e0' },
+        ticks: { stepSize: 2, backdropColor: 'rgba(0,0,0,0)', color: '#e0e0e0' }
       },
     },
-    plugins: { legend: { position: 'top' }},
+    plugins: { legend: { position: 'top', labels: { color: '#e0e0e0' } }},
     maintainAspectRatio: false,
   };
 
-  // Handles input changes for the name and email form.
+  const insights = useMemo(() => {
+    let lowestArea = { name: '', score: 11, icon: '' };
+    let highestArea = { name: '', score: -1, icon: '' };
+    let largestDiscrepancyArea = { name: '', icon: '' };
+    let maxDiscrepancy = -1;
+    let totalScore = 0;
+
+    FULFILMENT_AREAS_DATA.forEach(area => {
+      const actual = actualScores[area.name];
+      const perceived = perceivedScores[area.name];
+      if (actual === undefined || perceived === undefined) return;
+
+      const discrepancy = Math.abs(actual - perceived);
+      totalScore += actual;
+
+      if (actual < lowestArea.score) lowestArea = { name: area.name, score: actual, icon: area.icon };
+      if (actual > highestArea.score) highestArea = { name: area.name, score: actual, icon: area.icon };
+      if (discrepancy > maxDiscrepancy) {
+        maxDiscrepancy = discrepancy;
+        largestDiscrepancyArea = { name: area.name, icon: area.icon };
+      }
+    });
+    
+    const overallScore = parseFloat((totalScore / FULFILMENT_AREAS_DATA.length).toFixed(1));
+    return { lowestArea, highestArea, largestDiscrepancyArea, overallScore };
+  }, [actualScores, perceivedScores]);
+
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setUserInfo(prev => ({ ...prev, [name]: value }));
   };
 
-  // Handles the form submission to generate the PDF.
   const handleSubmit = (e) => {
     e.preventDefault();
     if (userInfo.name && userInfo.email) {
-      // NOTE: This only generates a client-side PDF.
-      // For actual emailing, you would integrate an email service here (e.g., EmailJS, SendGrid).
       generatePdf(userInfo, perceivedScores, actualScores);
       setIsSubmitted(true);
     } else {
@@ -100,25 +93,36 @@ function ResultsDisplay({ perceivedScores, actualScores, onRetake }) {
     <div className="results-container">
       <h2>Your Fulfilment Wheel</h2>
       <div className="results-content-wrapper">
-        <div className="chart-container" style={{ height: '500px', width: '500px' }}>
+        <div className="chart-container" style={{ height: '450px', width: '450px' }}>
           <Radar data={chartData} options={chartOptions} />
         </div>
         <div className="insights-container">
+          <div className="overall-score-card">
+            <h4>Overall Fulfilment</h4>
+            <p className="overall-score-value">{insights.overallScore} / 10</p>
+            <p>This is the average of your scores across all areas.</p>
+          </div>
           <h3>Key Insights</h3>
           <div className="insight-card">
-            <h4>Lowest Score Area</h4>
-            <p>Your lowest objective score is in <strong>{insights.lowestArea}</strong> with a score of <strong>{insights.lowestScore}</strong>. This is a great place to focus your attention for growth.</p>
+            <span className="insight-icon">⬆️ {insights.highestArea.icon}</span>
+            <h4>Strongest Area</h4>
+            <p>Your highest objective score is in <strong>{insights.highestArea.name}</strong> with a score of <strong>{insights.highestArea.score}</strong>. This is your current powerhouse!</p>
           </div>
           <div className="insight-card">
-            <h4>Largest Reality Gap</h4>
-            <p>The biggest difference between your perception and the objective score is in <strong>{insights.largestDiscrepancyArea}</strong>. Reflecting on why this gap exists can be a powerful exercise.</p>
+            <span className="insight-icon">⬇️ {insights.lowestArea.icon}</span>
+            <h4>Lowest Score Area</h4>
+            <p>Your area with the most potential for growth is <strong>{insights.lowestArea.name}</strong> with a score of <strong>{insights.lowestArea.score}</strong>.</p>
           </div>
-
+          <div className="insight-card">
+            <span className="insight-icon">🤔 {insights.largestDiscrepancyArea.icon}</span>
+            <h4>Largest Reality Gap</h4>
+            <p>The biggest difference between perception and reality is in <strong>{insights.largestDiscrepancyArea.name}</strong>. Reflecting here can be powerful.</p>
+          </div>
           <div className="cta-container">
             <h3>Get Your Detailed Report</h3>
             {isSubmitted ? (
               <div className="success-message">
-                <p>Your PDF report has been downloaded! Check your browser's downloads. For a real app, this would be emailed to {userInfo.email}.</p>
+                <p>Your PDF report has been downloaded! For a real app, this would be emailed to {userInfo.email}.</p>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="email-form">
@@ -131,9 +135,7 @@ function ResultsDisplay({ perceivedScores, actualScores, onRetake }) {
           </div>
         </div>
       </div>
-      <button onClick={onRetake} className="btn-secondary">
-        Retake Assessment
-      </button>
+      <button onClick={onRetake} className="btn-secondary">Retake Assessment</button>
     </div>
   );
 }

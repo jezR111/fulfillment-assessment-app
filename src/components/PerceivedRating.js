@@ -1,34 +1,25 @@
-// src/components/PerceivedRating.js
-
 import React, { useState } from 'react';
 import { Radar } from 'react-chartjs-2';
-import { Chart as ChartJS, RadialLinearScale, PointElement, LineElement, Filler, Tooltip } from 'chart.js';
-import { FULFILMENT_AREAS } from '../data/assessmentData';
+import { Chart as ChartJS, RadialLinearScale, PointElement, LineElement, Filler, Tooltip, Legend } from 'chart.js';
+import { FULFILMENT_AREAS_DATA } from '../data/assessmentData';
 
-// Register Chart.js components needed for the Radar chart.
-ChartJS.register(RadialLinearScale, PointElement, LineElement, Filler, Tooltip);
+ChartJS.register(RadialLinearScale, PointElement, LineElement, Filler, Tooltip, Legend);
 
-// Component for the user to rate their perceived fulfilment.
 function PerceivedRating({ onComplete, initialScores }) {
-  // State to hold the current scores from the sliders.
+  const areaNames = FULFILMENT_AREAS_DATA.map(area => area.name);
   const [scores, setScores] = useState(initialScores);
 
-  // Handles changes from any of the range sliders.
-  const handleSliderChange = (area, value) => {
-    setScores(prevScores => ({
-      ...prevScores,
-      [area]: Number(value),
-    }));
+  const handleSliderChange = (areaName, value) => {
+    setScores(prevScores => ({ ...prevScores, [areaName]: Number(value) }));
   };
   
-  // Chart configuration for the radar display.
   const chartData = {
-    labels: FULFILMENT_AREAS,
+    labels: areaNames,
     datasets: [
       {
         label: 'Perceived Fulfilment',
-        data: Object.values(scores),
-        backgroundColor: 'rgba(255, 159, 64, 0.4)', // Soft Orange
+        data: FULFILMENT_AREAS_DATA.map(area => scores[area.name]),
+        backgroundColor: 'rgba(255, 159, 64, 0.4)',
         borderColor: 'rgba(255, 159, 64, 1)',
         borderWidth: 2,
       },
@@ -36,54 +27,66 @@ function PerceivedRating({ onComplete, initialScores }) {
   };
 
   const chartOptions = {
-    scales: {
-      r: {
-        angleLines: { display: true },
-        suggestedMin: 0,
-        suggestedMax: 10,
-        pointLabels: {
-          font: { size: 14, weight: 'bold' }
-        },
-        ticks: {
-          stepSize: 2,
-          backdropColor: 'rgba(0, 0, 0, 0)',
-          color: '#444'
-        }
-      },
-    },
-    plugins: {
-        tooltip: {
-            callbacks: {
-                label: (context) => `${context.label}: ${context.raw}`
-            }
-        }
-    },
+    scales: { r: { angleLines: { display: true, color: 'rgba(255, 255, 255, 0.2)' }, suggestedMin: 0, suggestedMax: 10, grid: { color: 'rgba(255, 255, 255, 0.2)' }, pointLabels: { font: { size: 12 }, color: '#e0e0e0' }, ticks: { stepSize: 2, backdropColor: 'rgba(0, 0, 0, 0)', color: '#e0e0e0' } } },
+    plugins: { legend: { display: false } },
     maintainAspectRatio: false,
   };
 
   return (
     <div className="perceived-rating-container">
       <h2>Step 1: Rate Your Perceived Fulfilment</h2>
-      <p>Drag the sliders to rate your current level of fulfilment in each area from 0 (Not Fulfilled) to 10 (Fully Fulfilled).</p>
+      <p>Drag the sliders to rate your current level of fulfilment in each area.</p>
       
-      <div className="content-wrapper">
-        <div className="chart-container" style={{ height: '450px', width: '450px' }}>
+      <div className="perceived-rating-layout">
+        {/* Column 1: Sliders 1-4 */}
+        <div className="sliders-column">
+          {FULFILMENT_AREAS_DATA.slice(0, 4).map(area => (
+            <div key={area.name} className="slider-group-detailed">
+              <div className="slider-info">
+                <label htmlFor={`${area.name}-slider`}>
+                  <span className="area-icon">{area.icon}</span> 
+                  {area.name}: <strong>{scores[area.name]}</strong>
+                </label>
+                {/* NEW: Tooltip structure for the description */}
+                <div className="tooltip-container">
+                  <span className="info-icon">ⓘ</span>
+                  <span className="tooltip-text">{area.description}</span>
+                </div>
+              </div>
+              <input id={`${area.name}-slider`} type="range" min="0" max="10" step="0.5" value={scores[area.name]} onChange={(e) => handleSliderChange(area.name, e.target.value)} />
+              <div className="slider-minmax-labels">
+                  <span>{area.minLabel}</span>
+                  <span>{area.maxLabel}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Column 2: Chart */}
+        <div className="chart-container-main">
           <Radar data={chartData} options={chartOptions} />
         </div>
 
-        <div className="sliders-container">
-          {FULFILMENT_AREAS.map(area => (
-            <div key={area} className="slider-group">
-              <label htmlFor={`${area}-slider`}>{area}: <strong>{scores[area]}</strong></label>
-              <input
-                id={`${area}-slider`}
-                type="range"
-                min="0"
-                max="10"
-                step="0.5"
-                value={scores[area]}
-                onChange={(e) => handleSliderChange(area, e.target.value)}
-              />
+        {/* Column 3: Sliders 5-8 */}
+        <div className="sliders-column">
+          {FULFILMENT_AREAS_DATA.slice(4, 8).map(area => (
+            <div key={area.name} className="slider-group-detailed">
+              <div className="slider-info">
+                <label htmlFor={`${area.name}-slider`}>
+                  <span className="area-icon">{area.icon}</span> 
+                  {area.name}: <strong>{scores[area.name]}</strong>
+                </label>
+                {/* NEW: Tooltip structure for the description */}
+                <div className="tooltip-container">
+                  <span className="info-icon">ⓘ</span>
+                  <span className="tooltip-text">{area.description}</span>
+                </div>
+              </div>
+              <input id={`${area.name}-slider`} type="range" min="0" max="10" step="0.5" value={scores[area.name]} onChange={(e) => handleSliderChange(area.name, e.target.value)} />
+              <div className="slider-minmax-labels">
+                  <span>{area.minLabel}</span>
+                  <span>{area.maxLabel}</span>
+              </div>
             </div>
           ))}
         </div>

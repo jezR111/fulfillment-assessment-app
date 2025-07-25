@@ -1,134 +1,116 @@
-// src/components/ActualAssessment.js
-
 import React, { useState } from 'react';
-import { FULFILMENT_AREAS, ACTUAL_ASSESSMENT_QUESTIONS } from '../data/assessmentData';
+import { FULFILMENT_AREAS_DATA, ACTUAL_ASSESSMENT_QUESTIONS } from '../data/assessmentData';
 
-// Component for the multi-step questionnaire to determine "actual" scores.
 function ActualAssessment({ onComplete }) {
-  // Index of the current area being assessed.
   const [currentAreaIndex, setCurrentAreaIndex] = useState(0);
-  // Stores the user's answers.
   const [answers, setAnswers] = useState({});
 
-  const currentArea = FULFILMENT_AREAS[currentAreaIndex];
-  const questions = ACTUAL_ASSESSMENT_QUESTIONS[currentArea] || [];
+  const currentArea = FULFILMENT_AREAS_DATA[currentAreaIndex];
+  const questions = ACTUAL_ASSESSMENT_QUESTIONS[currentArea.name] || [];
   
-  // Progress percentage for the progress bar.
-  const progress = ((currentAreaIndex) / FULFILMENT_AREAS.length) * 100;
+  const progress = ((currentAreaIndex) / FULFILMENT_AREAS_DATA.length) * 100;
 
-  // Handles user input for any question type.
   const handleAnswerChange = (qIndex, value) => {
-    setAnswers(prev => ({
-      ...prev,
-      [`${currentArea}-${qIndex}`]: value
-    }));
+    setAnswers(prev => ({ ...prev, [`${currentArea.name}-${qIndex}`]: value }));
   };
 
-  // Moves to the next area or finishes the assessment.
   const handleNext = () => {
-    if (currentAreaIndex < FULFILMENT_AREAS.length - 1) {
+    const allAnswered = questions.every((q, qIndex) => answers[`${currentArea.name}-${qIndex}`] !== undefined);
+    
+    if (!allAnswered) {
+        alert("Please answer all questions before proceeding.");
+        return;
+    }
+
+    if (currentAreaIndex < FULFILMENT_AREAS_DATA.length - 1) {
       setCurrentAreaIndex(prev => prev + 1);
     } else {
       calculateAndSubmitFinalScores();
     }
   };
 
-  // Calculates the final scores and passes them to the parent component.
   const calculateAndSubmitFinalScores = () => {
     let finalScores = {};
-
-    FULFILMENT_AREAS.forEach(area => {
-      const areaQuestions = ACTUAL_ASSESSMENT_QUESTIONS[area] || [];
+    FULFILMENT_AREAS_DATA.forEach(area => {
+      const areaQuestions = ACTUAL_ASSESSMENT_QUESTIONS[area.name] || [];
       let totalScore = 0;
       let questionCount = areaQuestions.length;
 
       areaQuestions.forEach((q, qIndex) => {
-        const answerKey = `${area}-${qIndex}`;
-        const rawValue = answers[answerKey];
+        const answerKey = `${area.name}-${qIndex}`;
+        let rawValue = answers[answerKey];
+        if(rawValue === undefined) { totalScore += 5; return; }
 
-        if(rawValue === undefined) {
-            // Assign a neutral score if a question was skipped
-            totalScore += 5; 
-            return;
-        }
-
+        let score = 0;
         switch (q.type) {
           case 'slider':
-            totalScore += Number(rawValue);
-            break;
-          case 'yesno':
-            totalScore += rawValue === 'Yes' ? q.value : 0;
+            score = Number(rawValue);
             break;
           case 'mcq':
-            totalScore += q.values[Number(rawValue)] || 0;
+            score = q.values[Number(rawValue)] || 0;
             break;
-          default:
-            break;
+          default: break;
         }
-      });
-      // Average the score for the area.
-      finalScores[area] = questionCount > 0 ? parseFloat((totalScore / questionCount).toFixed(1)) : 0;
-    });
 
+        if (q.isReversed) { score = 12.5 - score; }
+        totalScore += score;
+      });
+      finalScores[area.name] = questionCount > 0 ? parseFloat((totalScore / questionCount).toFixed(1)) : 0;
+    });
     onComplete(finalScores);
   };
   
-  // Renders the correct input type for a given question.
   const renderQuestion = (q, qIndex) => {
-    const answerKey = `${currentArea}-${qIndex}`;
+    const answerKey = `${currentArea.name}-${qIndex}`;
     const value = answers[answerKey];
 
+    // THIS IS THE FUNCTION THAT HAD THE TYPO
     switch (q.type) {
       case 'slider':
         return (
           <div className="slider-group-question">
-            <label>{q.question} <strong>({value || 0})</strong></label>
-            <input type="range" min="0" max="10" step="1" value={value || 0} onChange={(e) => handleAnswerChange(qIndex, e.target.value)} />
-          </div>
-        );
-      case 'yesno':
-        return (
-          <div className="yesno-group">
-            <p>{q.question}</p>
-            <button onClick={() => handleAnswerChange(qIndex, 'Yes')} className={value === 'Yes' ? 'selected' : ''}>Yes</button>
-            <button onClick={() => handleAnswerChange(qIndex, 'No')} className={value === 'No' ? 'selected' : ''}>No</button>
+            <label>{q.question} <strong>({value !== undefined ? value : '5'})</strong></label>
+            <div className="slider-labels">
+              <span>{q.minLabel}</span>
+              <span>{q.maxLabel}</span>
+            </div>
+            <input type="range" min="0" max="10" step="1" value={value || '5'} onChange={(e) => handleAnswerChange(qIndex, e.target.value)} />
           </div>
         );
       case 'mcq':
         return (
           <div className="mcq-group">
             <p>{q.question}</p>
+            {q.explanation && <p className="question-explanation"><em>{q.explanation}</em></p>}
             {q.options.map((option, index) => (
-              <button key={index} onClick={() => handleAnswerChange(qIndex, index)} className={value === index ? 'selected' : ''}>{option}</button>
+              <button key={index} type="button" onClick={() => handleAnswerChange(qIndex, index)} className={String(value) === String(index) ? 'selected' : ''}>{option}</button>
             ))}
           </div>
         );
-      default:
-        return null;
+      default: return null;
     }
   };
 
   return (
     <div className="actual-assessment-container">
-      <h2>Step 2: Objective Assessment</h2>
-      
       <div className="progress-bar-container">
         <div className="progress-bar" style={{ width: `${progress}%` }}></div>
       </div>
-      <p className="progress-text">{`Assessing Area ${currentAreaIndex + 1} of ${FULFILMENT_AREAS.length}`}</p>
+      <p className="progress-text">{`Assessing Area ${currentAreaIndex + 1} of ${FULFILMENT_AREAS_DATA.length}`}</p>
       
       <div className="question-area">
-        <h3>{currentArea}</h3>
-        {questions.map((q, index) => (
-          <div key={index} className="question-card">
-            {renderQuestion(q, index)}
-          </div>
-        ))}
+        <h3><span className="area-icon">{currentArea.icon}</span> {currentArea.name}</h3>
+        <form onSubmit={(e) => { e.preventDefault(); handleNext(); }}>
+            {questions.map((q, index) => (
+              <div key={index} className="question-card">
+                  {renderQuestion(q, index)}
+              </div>
+            ))}
+            <button type="submit" className="btn-primary">
+                {currentAreaIndex < FULFILMENT_AREAS_DATA.length - 1 ? 'Next Area' : 'See My Results'}
+            </button>
+        </form>
       </div>
-
-      <button onClick={handleNext} className="btn-primary">
-        {currentAreaIndex < FULFILMENT_AREAS.length - 1 ? 'Next Area' : 'See My Results'}
-      </button>
     </div>
   );
 }

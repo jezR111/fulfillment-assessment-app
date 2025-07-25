@@ -1,31 +1,23 @@
-// src/App.js
-
 import React, { useState } from 'react';
 import Introduction from './components/Introduction';
 import PerceivedRating from './components/PerceivedRating';
 import ActualAssessment from './components/ActualAssessment';
 import ResultsDisplay from './components/ResultsDisplay';
-import { FULFILMENT_AREAS } from './data/assessmentData';
+import { FULFILMENT_AREAS_DATA } from './data/assessmentData';
+// THIS LINE IS THE FIX
 import './App.css';
 
-// The main application component that orchestrates the entire assessment flow.
 function App() {
-  // State to manage the current step of the assessment (0: Intro, 1: Perceived, 2: Actual, 3: Results)
   const [step, setStep] = useState(0);
 
-  // State to store the user's perceived fulfilment scores for each area.
-  // Initialized with a default value of 5 for all areas.
   const [perceivedScores, setPerceivedScores] = useState(
-    FULFILMENT_AREAS.reduce((acc, area) => ({ ...acc, [area]: 5 }), {})
+    FULFILMENT_AREAS_DATA.reduce((acc, area) => ({ ...acc, [area.name]: 5 }), {})
   );
 
-  // State to store the calculated "actual" scores from the questionnaire.
-  // Initialized with 0 for all areas.
   const [actualScores, setActualScores] = useState(
-    FULFILMENT_AREAS.reduce((acc, area) => ({ ...acc, [area]: 0 }), {})
+    FULFILMENT_AREAS_DATA.reduce((acc, area) => ({ ...acc, [area.name]: 0 }), {})
   );
 
-  // --- Navigation Functions ---
   const handleBegin = () => setStep(1);
   const handlePerceivedComplete = (scores) => {
     setPerceivedScores(scores);
@@ -36,14 +28,11 @@ function App() {
     setStep(3);
   };
   const handleRetake = () => {
-    // Reset all scores to their initial state and go back to the beginning.
-    setPerceivedScores(FULFILMENT_AREAS.reduce((acc, area) => ({ ...acc, [area]: 5 }), {}));
-    setActualScores(FULFILMENT_AREAS.reduce((acc, area) => ({ ...acc, [area]: 0 }), {}));
+    setPerceivedScores(FULFILMENT_AREAS_DATA.reduce((acc, area) => ({ ...acc, [area.name]: 5 }), {}));
+    setActualScores(FULFILMENT_AREAS_DATA.reduce((acc, area) => ({ ...acc, [area.name]: 0 }), {}));
     setStep(0);
   };
 
-  // --- Render Logic ---
-  // Renders the component corresponding to the current step.
   const renderStep = () => {
     switch (step) {
       case 0:
