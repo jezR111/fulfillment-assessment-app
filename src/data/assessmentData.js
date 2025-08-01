@@ -8,10 +8,10 @@ export const FULFILMENT_AREAS_DATA = [
     description: "Your relationship with yourself; self-awareness, self-love, and self-acceptance.",
     explanation: "This area measures the quality of your inner world—how you speak to yourself, understand your emotions, and make intentional space for your own being.",
     minLabel: "Disconnected",
-    maxLabel: "Deeply Aligned",
+    maxLabel: "Full Expression",
     alignmentText: {
-      high: "A high score indicates a strong, compassionate relationship with yourself. You listen to your needs and treat yourself with kindness.",
-      low: "A low score suggests an opportunity to work on self-awareness and reduce self-criticism. It's about building a kinder inner dialogue."
+      high: "A high score indicates a strong, compassionate relationship with yourself. You listen to your needs and honour your inner truth.",
+      low: "A low score suggests an opportunity to work on self-awareness and reduce self-criticism. It's about understanding your desires and needs, honouring your self/soul."
     }
   },
   { 
@@ -31,7 +31,7 @@ export const FULFILMENT_AREAS_DATA = [
     icon: "❤️‍🩹",
     description: "Your physical health, energy levels, nutrition, and exercise.",
     explanation: "This measures the objective performance of your body's systems—your daily energy levels, your ability to handle physical stress, and your recovery.",
-    minLabel: "Drained",
+    minLabel: "Depleted",
     maxLabel: "Vibrant",
     alignmentText: {
         high: "You have a great handle on your physical health, feeling energized and vibrant through consistent, healthy habits.",
@@ -55,11 +55,11 @@ export const FULFILMENT_AREAS_DATA = [
     icon: "✨",
     description: "Your connection to a higher purpose, values, and inner peace.",
     explanation: "This measures your connection to your inner truth and highest potential. It's about living a life guided by core values and a sense of authentic purpose.",
-    minLabel: "Adrift",
-    maxLabel: "Purpose-Driven",
+    minLabel: "Off-path",
+    maxLabel: "In Flow",
     alignmentText: {
-        high: "You feel a strong connection to your values and a sense of purpose, guiding your life with meaning and inner peace.",
-        low: "This may indicate a feeling of being adrift or disconnected from your 'why'. The opportunity is to reconnect with your core values."
+        high: "You feel a strong alignment with your values and on the path to your potential. You may experience synchronicity, chance meetings and a profound sense of purpose plus a deep inner peace.",
+        low: "This may indicate a feeling of being adrift or disconnected from your 'why'. This is a opportunity to reflect and reconnect with your inner truth."
     }
   },
   { 
@@ -80,7 +80,7 @@ export const FULFILMENT_AREAS_DATA = [
     description: "Your daily routines, home environment, and work-life balance.",
     explanation: "This measures the degree to which your daily life is intentionally designed for freedom, fulfillment, and personal enjoyment, including hobbies, travel, and adventure.",
     minLabel: "Chaotic",
-    maxLabel: "Designed",
+    maxLabel: "Intentional",
     alignmentText: {
         high: "Your daily life, from your home to your schedule, is intentionally designed to support your well-being and goals.",
         low: "This suggests your current routines or environment may be draining you. The focus is on making small, intentional changes to your daily life."
@@ -92,7 +92,7 @@ export const FULFILMENT_AREAS_DATA = [
     description: "Your creative expression, hobbies, and sense of contribution to the world.",
     explanation: "This measures how you channel your energy into the world, whether through creative expression, entrepreneurial pursuits, service, or other passionate projects.",
     minLabel: "Stagnant",
-    maxLabel: "Expressive",
+    maxLabel: "Flowing",
     alignmentText: {
         high: "You are actively channeling your energy and fulfillment into a project, role, or pursuit that feels meaningful and impactful.",
         low: "A low score may mean you feel your potential is untapped. The opportunity is to find a focus to bring something deeper into the world."
@@ -103,9 +103,41 @@ export const FULFILMENT_AREAS_DATA = [
 // --- 2. FINALIZED QUESTIONS (Based on your new definitions) ---
 export const ACTUAL_ASSESSMENT_QUESTIONS = {
   "Self Connection": [
-    { type: 'mcq', question: "How often do you make space for yourself (e.g., for reflection, relaxation, or pursuing your own interests)?", options: ["I stay busy to avoid being with myself", "Rarely, only when I have nothing else to do", "Sometimes, I try to schedule it in", "I intentionally create many moments to connect with myself"], values: [2.5, 5, 7.5, 10] },
-    { type: 'slider', question: "When you make a mistake, how would you describe your inner response?", minLabel: "Harsh self-criticism and judgment", maxLabel: "Compassion, understanding, and a desire to learn" },
-  ],
+      { 
+        type: 'slider', 
+        question: "Where would you place your feelings toward yourself?", 
+        minLabel: "I feel like a bad person, flawed or unworthy",
+        maxLabel: "I feel that I am a genuinely good hearted person, worthy of love and respect"
+      },
+      { 
+        type: 'mcq', 
+        question: "How often do you create space for yourself (reflection, stillness, solitude, downtime)?", 
+        options: [
+          "I avoid being alone or still — it feels uncomfortable", 
+          "I only make space when I crash or burn out", 
+          "I try to make time when I can, but it’s inconsistent", 
+          "I intentionally create regular space to be with myself"
+        ], 
+        values: [2.5, 5, 7.5, 10] 
+      },
+      { 
+        type: 'slider', 
+        question: "How well do you understand your emotions and their origins?", 
+        minLabel: "I get triggered, stressed or emotional and don’t know why",
+        maxLabel: "I can name what I feel and understand what’s driving it clearly"
+      },
+      { 
+        type: 'mcq', 
+        question: "When considering your wants, needs, or desires...", 
+        options: [
+          "I usually only realise them when others suggest it", 
+          "I sometimes realise later that something matters to me", 
+          "I can feel what I want within myself over time", 
+          "I sense what I need or desire quickly and trust that feeling"
+        ], 
+        values: [2.5, 5, 7.5, 10] 
+      }
+    ],
   "Connection to Others": [
     { type: 'slider', question: "To what degree do you feel others will be there for you when you truly need them (Support)?", minLabel: "I feel I have to handle everything alone", maxLabel: "I have a rock-solid support system" },
     { type: 'slider', question: "How well do you feel seen and understood by the people closest to you (Seen)?", minLabel: "I feel fundamentally misunderstood", maxLabel: "I feel deeply seen and accepted for who I am" },

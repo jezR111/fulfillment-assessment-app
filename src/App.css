@@ -266,7 +266,7 @@ body {
   border-radius: 12px;
   box-shadow: var(--shadow);
   margin-bottom: 1.5rem;
-  text-align: left;
+  text-align: center;
 }
 .mcq-group p {
   font-size: 1.1rem;
@@ -294,9 +294,8 @@ body {
 .slider-group-question label {
   font-size: 1.1rem;
   margin: 0 0 1rem 0;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+  display: block; /* This allows the text-align to work as expected */
+  text-align: center; /* This centers the question and the score */
 }
 .slider-group-question input[type="range"] {
   width: 100%;
